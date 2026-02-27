@@ -30,3 +30,4 @@ Server starts on `http://localhost:8080` by default.
 - This starter now uses local SQLite persistence (`.data/wareji.db`) for rapid integration testing.
 - Provider adapters are env-driven with mock fallback when keys/base URLs are missing.
 - Internal provider callback endpoints are signature-verified using HMAC SHA-256 (`INTERNAL_CALLBACK_SECRET`) and `x-provider-signature` header.
+# wareji-backend
