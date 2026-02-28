@@ -55,6 +55,15 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
   meta_json TEXT,
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS users (
+  user_id TEXT PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  phone TEXT UNIQUE NOT NULL,
+  pin_hash TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 `);
 
 function rowToTransfer(row) {
@@ -106,6 +115,13 @@ const createAuditLogStmt = db.prepare(`
   VALUES (?, ?, ?, ?, ?, ?)
 `);
 const listAuditLogsStmt = db.prepare(`SELECT * FROM admin_audit_logs ORDER BY created_at DESC LIMIT ?`);
+
+const createUserStmt = db.prepare(`
+  INSERT INTO users (user_id, full_name, phone, pin_hash, status, created_at)
+  VALUES (?, ?, ?, ?, ?, ?)
+`);
+const getUserByPhoneStmt = db.prepare(`SELECT * FROM users WHERE phone = ? LIMIT 1`);
+const listUsersStmt = db.prepare(`SELECT * FROM users ORDER BY created_at DESC`);
 
 export const store = {
   createTransfer(input) {
@@ -267,6 +283,38 @@ export const store = {
       action: r.action,
       targetId: r.target_id,
       meta: JSON.parse(r.meta_json || '{}'),
+      createdAt: r.created_at,
+    }));
+  },
+
+  createUser({ fullName, phone, pinHash }) {
+    const userId = `usr_${randomUUID().slice(0, 10)}`;
+    const createdAt = new Date().toISOString();
+    const status = 'active';
+    createUserStmt.run(userId, fullName, phone, pinHash, status, createdAt);
+    return { userId, fullName, phone, status, createdAt };
+  },
+
+  getUserByPhone(phone) {
+    const row = getUserByPhoneStmt.get(phone);
+    if (!row) return null;
+    return {
+      userId: row.user_id,
+      fullName: row.full_name,
+      phone: row.phone,
+      pinHash: row.pin_hash,
+      status: row.status,
+      createdAt: row.created_at,
+    };
+  },
+
+  listUsers() {
+    const rows = listUsersStmt.all();
+    return rows.map((r) => ({
+      userId: r.user_id,
+      fullName: r.full_name,
+      phone: r.phone,
+      status: r.status,
       createdAt: r.created_at,
     }));
   }

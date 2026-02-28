@@ -3,8 +3,10 @@ import cors from 'cors';
 import morgan from 'morgan';
 
 import { transfersRouter } from './routes/transfers.js';
+import { accountRouter } from './routes/account.js';
 import { quotesRouter } from './routes/quotes.js';
 import { otpRouter } from './routes/otp.js';
+import { authRouter } from './routes/auth.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { kycRouter } from './routes/kyc.js';
 import { riskRouter } from './routes/risk.js';
@@ -28,8 +30,10 @@ const API = process.env.API_PREFIX || '/v1';
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
 app.use(`${API}/transfers`, transfersRouter);
+app.use(`${API}/account`, accountRouter);
 app.use(`${API}/quotes`, quotesRouter);
 app.use(`${API}/auth/otp`, otpRouter);
+app.use(`${API}/auth`, authRouter);
 app.use(`${API}/notifications`, notificationsRouter);
 app.use(`${API}/kyc`, kycRouter);
 app.use(`${API}/risk`, riskRouter);

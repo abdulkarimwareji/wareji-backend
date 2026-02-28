@@ -100,6 +100,12 @@ adminRouter.get('/kyc', (_req, res) => {
   res.json({ queue });
 });
 
+// GET /v1/admin/users - list registered users
+adminRouter.get('/users', (_req, res) => {
+  const users = store.listUsers();
+  res.json({ users });
+});
+
 // POST /v1/admin/kyc/:kycSessionId/status
 adminRouter.post('/kyc/:kycSessionId/status', (req, res) => {
   const { status } = req.body || {};
