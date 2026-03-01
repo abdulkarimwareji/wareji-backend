@@ -66,6 +66,17 @@ CREATE TABLE IF NOT EXISTS users (
 );
 `);
 
+// Seed demo user on startup
+{
+  const demo = db.prepare(`SELECT 1 FROM users WHERE phone = ?`).get('615000000');
+  if (!demo) {
+    db.prepare(`
+      INSERT INTO users (user_id, full_name, phone, pin_hash, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run('usr_demo_0001', 'Adan Abdulle', '615000000', '1234', 'active', new Date().toISOString());
+  }
+}
+
 function rowToTransfer(row) {
   if (!row) return null;
   return {

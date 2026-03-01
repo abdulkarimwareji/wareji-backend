@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { store } from '../services/store.js';
 import { randomUUID } from 'node:crypto';
+import { getProviderByRail, getProviderName } from '../services/providers/index.js';
 
 export const transfersRouter = Router();
 
@@ -91,6 +92,53 @@ transfersRouter.post('/merchant', async (req, res) => {
 
   return res.json({ success: true, transactionId: transfer.transactionId });
 });
+
+// Per-rail transfer endpoints — Flutter sends POST /v1/transfers/:rail
+for (const rail of ['evc', 'edahab', 'zaad', 'sahal', 'bank']) {
+  transfersRouter.post(`/${rail}`, async (req, res) => {
+    const { amountUsd, recipient, source } = req.body || {};
+    if (!amountUsd || !recipient) {
+      return res.status(400).json({ error: 'Missing transfer details' });
+    }
+
+    const provider = getProviderByRail(rail);
+    const transfer = store.createTransfer({
+      amountUsd,
+      recipient,
+      source: source || 'wallet',
+      destinationRailId: rail,
+      routeLabel: getProviderName(rail),
+      provider: getProviderName(rail),
+    });
+
+    try {
+      const result = await provider.transfer({
+        amountUsd,
+        recipient,
+        transactionId: transfer.transactionId,
+      });
+
+      store.updateTransferProviderResult(transfer.transactionId, {
+        status: result.status,
+        providerReference: result.providerReference,
+        raw: result.raw || result,
+      });
+
+      return res.json({
+        ...transfer,
+        status: result.status,
+        providerReference: result.providerReference,
+      });
+    } catch (err) {
+      store.updateTransferProviderResult(transfer.transactionId, {
+        status: 'failed',
+        providerReference: null,
+        raw: { error: err.message },
+      });
+      return res.json({ ...transfer, status: 'failed', error: err.message });
+    }
+  });
+}
 
 transfersRouter.get('/:id/receipt', (req, res) => {
   const transfer = store.getTransfer(req.params.id);

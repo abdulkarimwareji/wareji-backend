@@ -13,13 +13,14 @@ import { riskRouter } from './routes/risk.js';
 import { supportRouter } from './routes/support.js';
 import { adminRouter } from './routes/admin.js';
 import { internalCallbacksRouter } from './routes/internalCallbacks.js';
+import { transactionsRouter } from './routes/transactions.js';
+import { walletRouter } from './routes/wallet.js';
+import { banksRouter } from './routes/banks.js';
+import { requestsRouter } from './routes/requests.js';
 
 export const app = express();
 app.use(cors({
-  origin: [
-    'http://localhost:3000',
-    'https://admin.wareji.com',
-  ],
+  origin: true,
   credentials: true,
 }));
 app.use(express.json({ limit: '2mb' }));
@@ -40,6 +41,10 @@ app.use(`${API}/risk`, riskRouter);
 app.use(`${API}/support`, supportRouter);
 app.use(`${API}/admin`, adminRouter);
 app.use(`${API}/internal`, internalCallbacksRouter);
+app.use(`${API}/transactions`, transactionsRouter);
+app.use(`${API}/wallet`, walletRouter);
+app.use(`${API}/banks`, banksRouter);
+app.use(`${API}/requests`, requestsRouter);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
